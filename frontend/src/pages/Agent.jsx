@@ -16,6 +16,7 @@ export default function Agent() {
     const [callSummary, setCallSummary] = useState(null)
     const [duration, setDuration] = useState(0)
     const [error, setError] = useState(null)
+    const [twilioReady, setTwilioReady] = useState(false)
 
     const timerRef = useRef(null)
     const startTimeRef = useRef(null)
@@ -23,10 +24,14 @@ export default function Agent() {
     const mediaRecorderRef = useRef(null)
     const chunksRef = useRef([])
     const messagesEndRef = useRef(null)
+    const audioRef = useRef(null)
+    const endedRef = useRef(false)
 
     useEffect(() => {
         getCustomers().then(r => setCustomers(r.data)).catch(() => { })
         getProducts().then(r => setProducts(r.data)).catch(() => { })
+        fetch(`${API_URL}/twilio/status`).then(r => r.json())
+            .then(d => setTwilioReady(!!d.configured)).catch(() => { })
     }, [])
 
     useEffect(() => {
@@ -37,24 +42,29 @@ export default function Agent() {
         setMessages(prev => [...prev, { role, text, id: Date.now() }])
     }
 
-    // Speak text using browser speechSynthesis
+    // Speak text using gTTS audio from the backend
     const speak = async (text, onDone) => {
+        if (endedRef.current) return
         setStatus('speaking')
+        const done = () => { if (!endedRef.current && onDone) onDone() }
         try {
             const res = await fetch(`${API_URL}/calls/speak?text=${encodeURIComponent(text)}`)
             const blob = await res.blob()
+            if (endedRef.current) return
             const url = URL.createObjectURL(blob)
             const audio = new Audio(url)
-            audio.onended = onDone
-            audio.onerror = onDone
-            audio.play()
+            audioRef.current = audio
+            audio.onended = done
+            audio.onerror = done
+            await audio.play()
         } catch (e) {
-            if (onDone) onDone()
+            done()
         }
     }
 
     // Record audio and transcribe via Groq Whisper
     const listenAndTranscribe = async () => {
+        if (endedRef.current) return
         setStatus('listening')
 
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -68,6 +78,7 @@ export default function Agent() {
 
         mediaRecorder.onstop = async () => {
             stream.getTracks().forEach(t => t.stop())
+            if (endedRef.current) return
             setStatus('transcribing')
 
             const blob = new Blob(chunksRef.current, { type: 'audio/webm' })
@@ -127,6 +138,7 @@ export default function Agent() {
         setMessages([])
         setCallSummary(null)
         setDuration(0)
+        endedRef.current = false
         setStatus('starting')
 
         try {
@@ -153,7 +165,8 @@ export default function Agent() {
     }
 
     const handleHangUp = async () => {
-        window.speechSynthesis.cancel()
+        endedRef.current = true
+        audioRef.current?.pause()
         if (mediaRecorderRef.current?.state === 'recording') {
             mediaRecorderRef.current.stop()
         }
@@ -327,44 +340,56 @@ export default function Agent() {
                 </div>
             )}
 
-            {/* Twilio Phone Call */}
-            <div className="bg-white rounded-xl border border-gray-200 p-5 mt-5">
-                <h2 className="text-sm font-medium text-gray-700 mb-3">Make a Real Phone Call</h2>
-                <p className="text-xs text-gray-400 mb-3">Calls the customer's actual phone number via Twilio</p>
-                <div className="flex gap-3">
-                    <select
-                        id="twilio-customer"
-                        className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                    >
-                        <option value="">Select customer</option>
-                        {customers.map(c => (
-                            <option key={c.id} value={c.phone}>{c.name} — {c.phone}</option>
-                        ))}
-                    </select>
-                    <button
-                        onClick={async () => {
-                            const select = document.getElementById('twilio-customer')
-                            const phone = select.value
-                            if (!phone) return alert('Select a customer first')
-                            const formData = new FormData()
-                            formData.append('phone', phone)
-                            const res = await fetch(`${API_URL}/twilio/make-call`, {
-                                method: 'POST',
-                                body: formData
-                            })
-                            const data = await res.json()
-                            if (data.status === 'calling') {
-                                alert(`Calling ${phone}...`)
-                            } else {
-                                alert('Failed: ' + JSON.stringify(data))
-                            }
-                        }}
-                        className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600"
-                    >
-                        <PhoneCall size={16} /> Call Now
-                    </button>
+            {/* Twilio Phone Call: only usable when the backend has Twilio set up */}
+            {twilioReady ? (
+                <div className="bg-white rounded-xl border border-gray-200 p-5 mt-5">
+                    <h2 className="text-sm font-medium text-gray-700 mb-3">Make a Real Phone Call</h2>
+                    <p className="text-xs text-gray-400 mb-3">Calls the customer's actual phone number via Twilio</p>
+                    <div className="flex gap-3">
+                        <select
+                            id="twilio-customer"
+                            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                        >
+                            <option value="">Select customer</option>
+                            {customers.map(c => (
+                                <option key={c.id} value={c.phone}>{c.name} — {c.phone}</option>
+                            ))}
+                        </select>
+                        <button
+                            onClick={async () => {
+                                const select = document.getElementById('twilio-customer')
+                                const phone = select.value
+                                if (!phone) return alert('Select a customer first')
+                                const formData = new FormData()
+                                formData.append('phone', phone)
+                                const res = await fetch(`${API_URL}/twilio/make-call`, {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                const data = await res.json()
+                                if (data.status === 'calling') {
+                                    alert(`Calling ${phone}...`)
+                                } else {
+                                    alert('Failed: ' + JSON.stringify(data))
+                                }
+                            }}
+                            className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-lg hover:bg-emerald-600"
+                        >
+                            <PhoneCall size={16} /> Call Now
+                        </button>
+                    </div>
                 </div>
-            </div>
+            ) : (
+                <div className="bg-gray-50 rounded-xl border border-dashed border-gray-200 p-5 mt-5">
+                    <h2 className="text-sm font-medium text-gray-500 mb-1 flex items-center gap-2">
+                        <PhoneCall size={15} /> Real phone calls (Twilio)
+                    </h2>
+                    <p className="text-xs text-gray-400">
+                        Turned off in this demo. The same agent can call real phone numbers through
+                        Twilio once it is configured. Use Start Call above to talk to it in your browser.
+                    </p>
+                </div>
+            )}
         </div>
     )
 }

@@ -130,6 +130,12 @@ async def respond(request: Request):
     return Response(content=str(response), media_type="application/xml")
 
 
+@router.get("/status")
+def twilio_status():
+    # Lets the frontend show the phone-call card only when Twilio is set up
+    return {"configured": bool(twilio_client and TWILIO_NUMBER and BASE_URL)}
+
+
 @router.post("/make-call")
 async def make_call(phone: str = Form(...)):
     if not twilio_client:
