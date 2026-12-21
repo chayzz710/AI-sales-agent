@@ -8,8 +8,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = MongoClient(os.getenv("MONGODB_URL"))
-db = client[os.getenv("DB_NAME")]
+client = MongoClient(os.getenv("MONGODB_URL", "mongodb://localhost:27017"))
+db = client[os.getenv("DB_NAME", "sales_agent")]
 
 def to_json(doc):
     if doc is None:

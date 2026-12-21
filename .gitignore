@@ -21,3 +21,5 @@ frontend/.env
 backend/*.onnx
 backend/*.bin
 backend/*.mp3
+# Binaries
+*.exe

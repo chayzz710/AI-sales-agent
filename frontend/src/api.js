@@ -2,8 +2,11 @@ import axios from 'axios'
 
 //creating one axios instance pointing at the backend and making fuctions i.e, wrapper around an API call 
 
+// Backend address: set VITE_API_URL in frontend/.env (defaults to the local backend)
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+
 const api = axios.create({
-    baseURL: 'ai-sales-agent-production-5a92.up.railway.app'
+    baseURL: API_URL
 })
 
 // Products

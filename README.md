@@ -37,27 +37,35 @@ For phone calls, the same LLM pipeline runs through Twilio — Twilio handles AS
 
 ## Running locally
 
-You need Python 3.12+, Node.js 18+, MongoDB, and a free Groq API key from console.groq.com.
+You need **Python 3.12+**, **Node.js 18+**, a **MongoDB** database (a free MongoDB Atlas cluster works), and a free **Groq API key** from console.groq.com.
 
-**Backend**
+**1. Backend** (terminal 1)
 ```bash
 cd backend
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\activate            # Windows
+# source venv/bin/activate         # macOS / Linux
 pip install -r requirements.txt
-cp .env.example .env   # add your GROQ_API_KEY and MONGODB_URI
-python seed.py
+copy .env.example .env             # Windows  (macOS / Linux: cp .env.example .env)
+# edit .env: set GROQ_API_KEY, MONGODB_URL and DB_NAME
+python seed.py                     # loads 5 sample products and 4 customers (wipes those collections)
 uvicorn main:app --reload --port 8000
 ```
+Check http://localhost:8000/docs opens.
 
-**Frontend**
+**2. Frontend** (terminal 2)
 ```bash
 cd frontend
 npm install
+copy .env.example .env             # optional; defaults to http://localhost:8000
 npm run dev
 ```
 
-Open http://localhost:5173 in Chrome (Web Speech API requires Chrome).
+Open http://localhost:5173. The Agent page records from your microphone, so allow mic access when the browser asks.
+
+**Phone calls (optional).** Twilio needs a public https address for the backend. Run a tunnel such as `cloudflared tunnel --url http://localhost:8000`, put that address in `BASE_URL`, and fill in the three `TWILIO_` values in `backend/.env`.
+
+**Deploying.** Set `VITE_API_URL` to the deployed backend's full https address in the frontend host's environment variables (for example on Vercel), then redeploy.
 
 ## Project structure
 
@@ -79,5 +87,3 @@ Open http://localhost:5173 in Chrome (Web Speech API requires Chrome).
             │   ├── CallLogs.jsx
             │   ├── Products.jsx
             │   └── Customers.jsx
-            └── hooks/
-                └── useVoiceAgent.js

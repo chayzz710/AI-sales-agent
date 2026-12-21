@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { getCustomers, getProducts, startCall, sendMessage, endCall } from '../api'
+import { API_URL, getCustomers, getProducts, startCall, sendMessage, endCall } from '../api'
 import { Phone, PhoneOff, Mic, MicOff, PhoneCall } from 'lucide-react'
 import axios from 'axios'
 
@@ -41,7 +41,7 @@ export default function Agent() {
     const speak = async (text, onDone) => {
         setStatus('speaking')
         try {
-            const res = await fetch(`ai-sales-agent-production-5a92.up.railway.app/calls/speak?text=${encodeURIComponent(text)}`)
+            const res = await fetch(`${API_URL}/calls/speak?text=${encodeURIComponent(text)}`)
             const blob = await res.blob()
             const url = URL.createObjectURL(blob)
             const audio = new Audio(url)
@@ -75,7 +75,7 @@ export default function Agent() {
             formData.append('audio', blob, 'recording.webm')
 
             try {
-                const res = await axios.post('ai-sales-agent-production-5a92.up.railway.app/calls/transcribe', formData)
+                const res = await axios.post(`${API_URL}/calls/transcribe`, formData)
                 const text = res.data.text?.trim()
 
                 if (!text) {
@@ -348,7 +348,7 @@ export default function Agent() {
                             if (!phone) return alert('Select a customer first')
                             const formData = new FormData()
                             formData.append('phone', phone)
-                            const res = await fetch('ai-sales-agent-production-5a92.up.railway.app/twilio/make-call', {
+                            const res = await fetch(`${API_URL}/twilio/make-call`, {
                                 method: 'POST',
                                 body: formData
                             })
