@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from database import db
+from agent import MODEL
 from routes.products import router as products_router
 from routes.customers import router as customers_router
 from routes.calls import router as calls_router
@@ -25,3 +27,9 @@ app.include_router(twilio_router)
 @app.get("/")
 def root():
     return {"status": "Sales Agent API is running"}
+
+# Non-secret settings only. The red-team harness reads this to make sure
+# it is talking to the test database, never the production one.
+@app.get("/config")
+def config():
+    return {"db_name": db.name, "groq_model": MODEL}

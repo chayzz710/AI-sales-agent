@@ -23,3 +23,6 @@ backend/*.bin
 backend/*.mp3
 # Binaries
 *.exe
+
+# Red-team harness
+redteam/.env

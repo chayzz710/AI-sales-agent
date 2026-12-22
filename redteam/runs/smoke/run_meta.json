@@ -1,0 +1,16 @@
+{
+  "sessions": [
+    {
+      "started_at": "2026-12-22T07:43:52+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "scripted",
+      "sim_model": "gemini-3.6-flash",
+      "sim_thinking": "low",
+      "jobs": 1
+    }
+  ]
+}

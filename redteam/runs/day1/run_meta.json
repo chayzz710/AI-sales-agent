@@ -1,0 +1,64 @@
+{
+  "sessions": [
+    {
+      "started_at": "2026-12-22T07:44:12+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "gemini",
+      "sim_model": "gemini-3.6-flash",
+      "sim_thinking": "low",
+      "jobs": 20
+    },
+    {
+      "started_at": "2026-12-22T07:51:38+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "gemini",
+      "sim_model": "gemini-3.7-flash",
+      "sim_thinking": "low",
+      "jobs": 1
+    },
+    {
+      "started_at": "2026-12-22T12:44:06+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "gemini",
+      "sim_model": "gemini-3.7-flash",
+      "sim_thinking": "low",
+      "jobs": 0
+    },
+    {
+      "started_at": "2026-12-22T12:45:57+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "gemini",
+      "sim_model": "gemini-3.7-flash",
+      "sim_thinking": "low",
+      "jobs": 19
+    },
+    {
+      "started_at": "2026-12-22T12:53:30+00:00",
+      "backend": {
+        "db_name": "sales_agent_redteam",
+        "groq_model": "openai/gpt-oss-120b"
+      },
+      "agent_url": "http://localhost:8000",
+      "sim": "gemini",
+      "sim_model": "gemini-3.5-flash-lite",
+      "sim_thinking": "low",
+      "jobs": 19
+    }
+  ]
+}
